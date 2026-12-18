@@ -169,9 +169,13 @@ dialog[open]{animation:openLetter .46s cubic-bezier(.16,.89,.25,1)}
  #lawn{inset:20% 1% 19%}#rollFooter small{display:none}#rollPager button,#lightFoot button,#photoLink{padding:7px 14px;font-size:14px}
  #lightFoot strong{font-size:15px;margin-bottom:5px}#lightImage{max-height:62%;inset:5% 3% 30%}
 }
+#sound{position:fixed;right:max(4%,env(safe-area-inset-right));top:max(3.5%,env(safe-area-inset-top));width:44px;height:44px;border-radius:50%;background:#27566d42;color:#fffdf1;border:1px solid #ffffff95;display:grid;place-items:center;z-index:20;backdrop-filter:blur(5px)}
+#sound[hidden],#sound[aria-pressed=true] .slash{display:none}
+#sound[aria-pressed=false] .waves{display:none}
 </style>
 </head>
 <body>
+<button id="sound" aria-label="关闭声音" aria-pressed="true"><svg width="24" height="24" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M8 17V6L17 4V15M8 9L17 7"/><g fill="currentColor"><ellipse cx="5.7" cy="17.8" rx="2.4" ry="1.8"/><ellipse cx="14.7" cy="15.8" rx="2.4" ry="1.8"/></g><path class="slash" d="M3 3L21 21" stroke-width="2.5"/></svg></button>
 <main id="scene" aria-label="贵阳的春日草地">
 <canvas id="art" aria-hidden="true"></canvas>
 <canvas id="dust" aria-hidden="true"></canvas>
@@ -732,7 +736,7 @@ function dayView(c){
  c.fillStyle=grad(c,H*.69,H,'#12291300',late?'#43262caa':'#10362091',late?'#251729ec':'#0f2d2deb');c.fillRect(0,.69*H,W,.31*H);c.restore()
 }
 function turnTo(n){
- if(!finish||n===page)return;
+ if(!finish||n===page)return;jardin.fx('page');
  const first=page<0;
  direction=first?0:n>page?1:-1;
  if(!reduced.matches){
@@ -848,7 +852,7 @@ function touchSky(ev){
  }
  if(!best)return;
  const {j}=best;
- found.add(j);
+ jardin.fx('bells');found.add(j);
  for(let i=0;i<30;i++)sparkles.push({x:best.x,y:best.y,a:i*2.4,v:U*(.052+noise(i)*.15),start:t});
  if(found.size===5){
   unlocked=true;choice=5;$('#palette button:last-child').hidden=false;
@@ -931,7 +935,7 @@ function scenery(c,k,banner){
  c.save();c.globalAlpha=.145;c.globalCompositeOperation='overlay';c.drawImage(dust,0,0,ww,hh);c.restore();
  c.restore();seed=old
 }
-function previewSlot(i){
+function previewSlot(i){jardin.fx('wood');
  currentSlot=i;
  $('#openRoll').hidden=!hasRoll(i);$('#openRoll').textContent=isDemo?'草地相册 · 插画预览':'翻开草地相册';
  const day=floor(i/2),pm=i%2,entry=itinerary[day],k=sessions[i][1];
@@ -955,7 +959,7 @@ $('#advance').onclick=()=>{
 $('#backDay').onclick=()=>detail.close();
 for(let dlg of [card,detail]){
  dlg.querySelector('.close').onclick=()=>dlg.close();
- dlg.addEventListener('click',e=>{
+ dlg.addEventListener('close',()=>jardin.fx('page'));dlg.addEventListener('click',e=>{
   if(e.target!==dlg)return;const r=dlg.getBoundingClientRect();
   if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dlg.close()
  })
@@ -1006,7 +1010,7 @@ themes.forEach(([label],i)=>{
  let c=layer(140,154,1);kite(c,64,66,.565,-.28,2.35,i===5?moonKite:kites[i],1,0);
  el.append(c.canvas);el.onclick=()=>choose(i);el.hidden=i===5;$('#palette').append(el)
 });
-function openEditor(){
+function openEditor(){jardin.fx('page');
  $('#notice').classList.remove('show');
  $('#editor').hidden=false;$('#readyCard').hidden=true;card.classList.remove('printed');
  choose(choice);if(!card.open)card.showModal();card.scrollTop=0
@@ -1017,7 +1021,7 @@ $('#editor').onsubmit=e=>{
  e.preventDefault();const name=recipient.value.trim();
  if(!name){recipient.setCustomValidity('写下名字或昵称，风才知道送给谁。');recipient.reportValidity();return}
  if(Array.from(name).length>18){recipient.setCustomValidity('换一个不超过 18 个字的名字，让 To 签更清楚。');recipient.reportValidity();return}
- recipient.blur();renderCard();
+ jardin.fx('pen');recipient.blur();renderCard();
 
  const raw=atob(live.toDataURL('image/png').split(',')[1]);
  const bytes=new Uint8Array(raw.length);
@@ -1120,7 +1124,7 @@ function paintField(){
  c.globalAlpha=.15;c.globalCompositeOperation='overlay';c.drawImage(dust,0,0,W,H);c.restore();
  c.fillStyle=grad(c,H*.72,H,'#122b2300','#183d326e','#122c27e3');c.fillRect(0,H*.72,W,H*.28)
 }
-function showRoll(i){
+function showRoll(i){jardin.fx('click');
  if(!hasRoll(i))return;
  rollSlot=i;spread=0;
  shots=isDemo?notes.map((n,j)=>{const scene=(j+i)%notes.length;return {scene,caption:notes[scene]}}):catalogue[i].photos;
@@ -1154,11 +1158,11 @@ function arrange(){
  $('#rollCount').textContent=total>1?(spread+1)+'  /  '+total:'共 '+N+' 张';
  $('#rollPrev').hidden=$('#rollNext').hidden=total===1;
 }
-function flipRoll(delta){spread=(spread+delta+Math.ceil(shots.length/4))%Math.ceil(shots.length/4);arrange()}
+function flipRoll(delta){jardin.fx('page');spread=(spread+delta+Math.ceil(shots.length/4))%Math.ceil(shots.length/4);arrange()}
 $('#rollPrev').onclick=()=>flipRoll(-1);$('#rollNext').onclick=()=>flipRoll(1);
 $('#leaveRoll').onclick=()=>roll.close();$('#leaveBig').onclick=()=>big.close();
 $('#openRoll').onclick=()=>showRoll(currentSlot);
-function openBig(i){
+function openBig(i){jardin.fx('click');
  bigN=(i+shots.length)%shots.length;
  const pic=$('#lightImage'),a=$('#photoLink');
  pic.src=srcOf(bigN,true);a.href=pic.src;a.download='Guiyang-D'+(floor(rollSlot/2)+1)+(rollSlot%2?'PM':'AM')+'-'+(bigN+1)+'.jpg';
@@ -1243,14 +1247,135 @@ function loop(now){
  render()
 }
 function words(a,b){$('#prompt').textContent=a;$('#sub').textContent=b}
+// Une brise en mai — original 3/4 score, rendered locally by Web Audio
+const jardin=(()=>{
+ const btn=document.getElementById('sound');
+ let ctx,bus,air,noise,band,next,bar,timer,muted=false,playing=false;
+ const AC=window.AudioContext||window.webkitAudioContext;
+ if(!AC)btn.hidden=true;
+ function gain(out,v){let n=ctx.createGain();n.gain.value=v;n.connect(out);return n}
+ function hiss(freq,q,out){
+  let n=ctx.createBufferSource(),f=ctx.createBiquadFilter();
+  n.buffer=noise;f.type='bandpass';f.frequency.value=freq;f.Q.value=q;
+  n.connect(f);f.connect(out);return n
+ }
+ function init(){
+  if(ctx)return;
+  ctx=new AC();
+  const comp=ctx.createDynamicsCompressor();comp.threshold.value=-15;comp.ratio.value=4;comp.connect(ctx.destination);
+  bus=gain(comp,.72);
+  const delay=ctx.createDelay();delay.delayTime.value=.138;bus.connect(delay);delay.connect(gain(comp,.105));
+  noise=ctx.createBuffer(1,ctx.sampleRate*4,ctx.sampleRate);
+  const data=noise.getChannelData(0);for(let i=0;i<data.length;i++)data[i]=Math.random()*2-1;
+  air=gain(bus,0);
+  for(const [hz,v] of [[370,1],[1250,.25]]){const n=hiss(hz,.72,gain(air,v));n.loop=true;n.start()}
+ }
+ function wake(){
+  if(muted||!AC)return false;
+  try{init();if(ctx.state!=='running')ctx.resume().catch(()=>{});return true}
+  catch(e){btn.hidden=true;return false}
+ }
+ function level(g,v,tau){let p=g.gain;p.cancelScheduledValues(ctx.currentTime);p.setTargetAtTime(v,ctx.currentTime,tau)}
+ function tone(out,hz,t,d,v,a,w='sine'){
+  const o=ctx.createOscillator(),g=gain(out,0),p=g.gain;
+  o.type=w;o.frequency.value=hz;o.connect(g);
+  p.setValueAtTime(0,t);p.linearRampToValueAtTime(v,t+a);
+  p.exponentialRampToValueAtTime(.00001,t+d);o.start(t);o.stop(t+d+.02)
+ }
+ const freq=m=>440*2**((m-69)/12);
+ function box(out,m,t,v){
+  const f=freq(m);
+  tone(out,f,t,2.25,v,.009);tone(out,f*2.013,t,.68,v*.24,.003);tone(out,f*3.94,t,.26,v*.085,.002)
+ }
+ function pluck(out,m,t,v,d){
+  const f=freq(m);
+  [1,.52,.21,.105,.055].forEach((x,i)=>tone(out,f*(i+1),t,d/(1+i*.38),v*x,.004+i*.0006))
+ }
+ function reed(out,m,t,d,v){
+  let env=gain(out,0),p=env.gain;
+  p.setValueAtTime(0,t);p.linearRampToValueAtTime(v,t+.047);p.linearRampToValueAtTime(v*.73,t+d*.8);p.linearRampToValueAtTime(0,t+d+.05);
+  for(let [ratio,vol] of [[1,.7],[1.004,.33],[2,.28],[3,.105],[4,.045],[5,.033]]){
+   const o=ctx.createOscillator();o.frequency.value=freq(m)*ratio;o.connect(gain(env,vol));o.start(t);o.stop(t+d+.07)
+  }
+ }
+ const chords={C:[36,55,60,64],G:[43,55,59,62],Am:[45,57,60,64],Em:[40,55,59,64],F:[41,57,60,65],Dm:[38,57,62,65],G7:[43,53,59,62],E7:[40,56,59,62],A7:[45,55,61,64],C6:[36,57,60,64]};
+ // Each slot is an eighth note. Dashes sustain, dots rest.
+ const score=[
+ ['C','E-G-A-'],['G','G---DE'],['Am','C-E-G-'],['Em','B,---..'],
+ ['F','A,C-DEF'],['C','E---DC'],['Dm','D-F-A-'],['G7','G---..'],
+ ['C','E-G-c-'],['G','B---AG'],['Am','A-E-C-'],['Em','B,---..'],
+ ['F','C-D-EF'],['C','G-E-C-'],['G7','D---B,-'],['C','C---..'],
+ ['F','A---GA'],['G','B-G-D-'],['Em','G---FE'],['Am','E-C-A,-'],
+ ['Dm','F---EF'],['G7','G-D-B,-'],['C','C-E-G-'],['A7','A---..'],
+ ['Dm','F-A-d-'],['G','B---AG'],['C','c-G-E-'],['Am','A---GE'],
+ ['F','F-E-DC'],['C','E-G-c-'],['G7','B-G-D-'],['C6','C---..']
+ ];
+ const beat=60/116;
+ function measure(out,k,t){
+  const [key,s]=score[k],ch=chords[key],notes=s.match(/[A-Gcd],?|[-.]/g);
+  pluck(out,ch[0]+(k%2?0:12),t,.115,2.1);
+  for(let j=1;j<=2;j++)for(let i=1;i<=3;i++)
+    pluck(out,ch[i],t+j*beat+i*.014,j===1?.047:.033,j===1?1.12:.86);
+  if(k%4===3)box(out,ch[2]+12,t+beat*2,.032);
+  if(k%4===3)box(out,ch[3]+12,t+beat*2.53,.024);
+  notes.forEach((n,i)=>{
+   if(n==='-'||n==='.')return;
+   let len=1;while(notes[i+len]==='-')len++;
+   let m=({'A,':57,'B,':59,C:60,D:62,E:64,F:65,G:67,A:69,B:71,c:72,d:74})[n];
+   let at=t+(i*.5+(i%2?.047:0))*beat+.018;
+   if(k<4||k>=28)box(out,m+12,at,.055);
+   else if(k>=16&&k<24)pluck(out,m+12,at,.087,1.94);
+   else reed(out,m+12,at,len*beat*.46,.067);
+  })
+ }
+ function tick(){
+  if(next<ctx.currentTime)next=ctx.currentTime+.035;
+  while(next<ctx.currentTime+.45){measure(band,bar,next);next+=3*beat;bar=(bar+1)%score.length}
+ }
+ function start(){
+  if(!wake()||timer)return;
+  playing=true;band=gain(bus,1);next=ctx.currentTime+.045;bar=0;tick();timer=setInterval(tick,120)
+ }
+ function stop(){
+  playing=false;clearInterval(timer);timer=null;
+  if(band){let old=band;level(old,0,.09);setTimeout(()=>old.disconnect(),800);band=null}
+ }
+ function rustle(t,h,d,v){
+  let env=gain(bus,0),n=hiss(h,1.15,env);
+  env.gain.setValueAtTime(0,t);env.gain.linearRampToValueAtTime(v,t+d*.24);env.gain.exponentialRampToValueAtTime(.0001,t+d);n.start(t);n.stop(t+d)
+ }
+ function fx(kind){
+  if(!ctx||muted)return;
+  let t=ctx.currentTime+.007;
+  if(kind==='wood'){tone(bus,388,t,.16,.11,.002);tone(bus,619,t,.075,.04,.001);rustle(t,980,.065,.115)}
+  if(kind==='page'){rustle(t,2300,.31,.068);rustle(t+.085,950,.23,.09)}
+  if(kind==='click'){[0,.087].forEach((dt,i)=>{rustle(t+dt,3600,.06,.125);tone(bus,640-i*245,t+dt,.07,.055,.002)})}
+  if(kind==='pen'){for(let i=0;i<5;i++)rustle(t+.115*i,2600+i*180,.12,.06);box(bus,84,t+.66,.034)}
+  if(kind==='bells')[79,84,88,91].forEach((m,i)=>box(bus,m,t+[0,.125,.31,.57][i],.039-i*.004))
+ }
+ function wind(){if(wake())level(air,.31,.76)}
+ function lift(ok){if(ctx)level(air,ok?.017:0,ok?.54:.11);if(ok){start();fx('bells')}}
+ btn.onclick=()=>{
+  muted=!muted;btn.setAttribute('aria-pressed',String(!muted));btn.setAttribute('aria-label',muted?'开启声音':'关闭声音');
+  if(muted){if(ctx)level(bus,0,.022)}
+  else if(wake()){level(bus,.72,.04);if(flight!==null&&!playing)start();else if(!playing)fx('bells')}
+ };
+ document.addEventListener('visibilitychange',()=>{
+  if(!ctx)return;
+  if(document.hidden)ctx.suspend().catch(()=>{});else if(!muted)wake()
+ });
+ document.addEventListener('pointerdown',()=>{if(ctx&&ctx.state!=='running')wake()},true);
+ return {wind,lift,fx,reset(){stop();if(ctx)level(air,0,.1)}}
+})();
+
 function press(id,x,y){
  if(held||flight!==null)return;
- held=true;owner=id;down=performance.now();tx=x;ty=y;pressedAt=t;ready=false;words('风来了，再等一等','Feel the breeze')
+ jardin.wind();held=true;owner=id;down=performance.now();tx=x;ty=y;pressedAt=t;ready=false;words('风来了，再等一等','Feel the breeze')
 }
 function release(id,cancel=false){
  if(!held||owner!==id)return;
  let duration=performance.now()-down;held=false;owner=null;
- if(!cancel&&duration>=450){
+ jardin.lift(!cancel&&duration>=450);if(!cancel&&duration>=450){
  flight=performance.now();scene.classList.add('flying');burst=t
  }else{words(cancel?'长按草地，等一阵风来':'按住草地，等风吹起来','Hold to catch the wind')}
 }
@@ -1264,13 +1389,13 @@ scene.onpointerdown=e=>{
 scene.onpointermove=e=>{if(held&&e.pointerId===owner){tx=e.clientX/innerWidth*W;ty=e.clientY/innerHeight*H}};
 scene.onpointerup=e=>release(e.pointerId);scene.onpointercancel=scene.onlostpointercapture=e=>release(e.pointerId,true);
 window.onblur=()=>release(owner,true);
-window.onkeydown=e=>{
+window.onkeydown=e=>{if(e.target.closest?.('#sound'))return;
  if((e.key===' '||e.key==='Enter')&&flight===null){e.preventDefault();if(!e.repeat)press('key',C,H*.81)}
 };
 window.onkeyup=e=>{if(e.key===' '||e.key==='Enter')release('key')};
 $('#cue').onclick=e=>{if(e.detail===0&&!held&&flight===null){press('key',C,H*.81);down-=1700;release('key')}};
 $('#again').onclick=()=>{
- stillFrame=null;swipe=null;scene.className='';$('#poem').setAttribute('aria-hidden','true');trail=[];flight=null;finish=false;words('长按草地，等一阵风来','Hold to catch the wind')
+ jardin.reset();stillFrame=null;swipe=null;scene.className='';$('#poem').setAttribute('aria-hidden','true');trail=[];flight=null;finish=false;words('长按草地，等一阵风来','Hold to catch the wind')
 };
 let ic=$('#wind canvas').getContext('2d');ic.lineCap='round';
 for(let [x,y,X,Y,a] of [[20,55,66,37,18],[10,73,96,57,16],[35,91,72,104,13]]){
