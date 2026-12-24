@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#70bde9">
 <!-- Meadow v6.3 -->
-<title>好的体验，始于我们 ｜ L’OCCITANE En Provence · FY26/27 Q4 Training Meeting</title>
+<title>Experience Starts With Us ｜ L’OCCITANE EN PROVENCE · FY26/27 Q4 Training Meeting</title>
 <!-- Noto Serif CJK SC, subset
 © 2017-2024 Adobe (http://www.adobe.com/).
 SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
@@ -668,7 +668,9 @@ main.flying~#postMail{top:55%;left:71%}
 #poem h1{font:normal min(10.6vw,6vh,76px)/1.15 Georgia,serif;letter-spacing:.035em;margin:.3em 0 .44em}
 #poem h1 span{font-size:1.18em;line-height:0}
 #poem h1 i{display:block;font:normal .44em/1.12 Georgia,"Times New Roman",serif;letter-spacing:.115em;padding-left:.115em;margin-top:.09em}
-#poem p{font-size:clamp(14px,min(4.5vw,2.5vh),24px);margin-bottom:.65em;letter-spacing:.14em}
+#poem p{font:italic clamp(18px,min(8.65vw,4.75vh),50px)/1.12 Brise,Georgia,serif;margin:0 0 .6em;letter-spacing:.005em;white-space:normal;text-wrap:balance}
+#poem p span{display:block;font:normal clamp(13px,min(4vw,2.25vh),22px)/1.45 MeadowSong,"Songti SC",serif;margin-top:.42em;letter-spacing:.15em;padding-left:.15em}
+@media(max-height:510px){#poem p{margin-bottom:.32em;font-size:min(7.8vw,5.6vh)}#poem p span{font-size:clamp(11px,3.1vh,14px);margin-top:.16em}#poem h1{margin-bottom:.2em}}
 #poem .brand small{font-family:Georgia,MeadowSong,serif;font-size:.94em}
 #days #dayTitle{top:20.6%;z-index:2}
 #days #dayTitle #theme{font-size:min(9.4vw,5.15vh,55px);margin:.13em auto}
@@ -761,7 +763,7 @@ main.flying~#postMail{top:55%;left:71%}
 <canvas id="dust" aria-hidden="true"></canvas>
 <section id="poem" aria-hidden="true">
 <h1 lang="fr">L’<span>O</span>CCITANE<i>EN PROVENCE</i></h1>
-<p>好的体验，始于我们</p>
+<p lang="en">Experience Starts With Us<span lang="zh-CN">好的体验，始于我们</span></p>
 <div class="brand">FY26/27 Q4 Training Meeting<small id="retreatDates">贵阳　2027.01.05-07</small></div>
 </section>
 <button id="cue" aria-label="长按草地，松开放飞风筝"><span id="wind"><canvas width="128" height="128"></canvas></span><span id="prompt">长按草地，吹起一阵风。</span><em id="sub">Hold to catch the wind</em></button>
@@ -1811,6 +1813,25 @@ function caption(c,txt,x,y,font,col,maxW,align='left'){
  }else c.fillText(txt,x,y);
  c.restore()
 }
+// Shared two-line wordmark for the four printable canvases.
+function provenceMark(ctx,x,y,width,ink){
+ ctx.save();ctx.translate(x,y);ctx.fillStyle=ink;ctx.textBaseline='alphabetic';ctx.textAlign='left';
+ const size=width/6.55;
+ function row(text,scale,lineWidth,base,gap){
+  const glyphs=Array.from(text,ch=>{
+   const font=(size*scale*(ch==='O'&&scale===1?1.18:1))+'px Georgia,"Times New Roman",serif';
+   ctx.font=font;return {ch,font,w:ctx.measureText(ch).width}
+  });
+  const total=glyphs.reduce((v,g)=>v+g.w,0)+gap*(glyphs.length-1);
+  ctx.save();ctx.translate((width-lineWidth)/2,base);ctx.scale(lineWidth/total,1);
+  let offset=0;
+  for(const g of glyphs){ctx.font=g.font;ctx.fillText(g.ch,offset,0);offset+=g.w+gap}
+  ctx.restore()
+ }
+ row('L’OCCITANE',1,width,0,size*.035);
+ row('EN PROVENCE',.44,width*.63,size*.49,size*.055);
+ ctx.restore()
+}
 function renderCard(){
  const c=live.getContext('2d'),k=choice,[title,pale,bg,ink,a,b]=themes[k],name=recipient.value.trim();
  if(!cardBackdrop||cardBackdrop.color!==k){
@@ -1820,14 +1841,14 @@ function renderCard(){
   l.strokeStyle='#fffce288';l.lineWidth=1.4;l.strokeRect(42,42,996,1356);
   const gold=night?'#f3d899':'#966a38';
   if(k===1){l.fillStyle=grad(l,0,370,'#fff1e5bf','#fff3e900');l.fillRect(0,0,1080,370)}
-  caption(l,'L’OCCITANE',94,133,'46px Georgia,serif',ink);
-  caption(l,'FY26/27 Q4 Training Meeting    ·    GUIYANG',98,186,'23px Georgia,serif',ink,588);
+  provenceMark(l,98,119,305,ink);
+  caption(l,'FY26/27 Q4 Training Meeting    ·    GUIYANG',98,195,'23px Georgia,serif',ink,588);
   line(l,[99,245,273,245],gold,1.8);glint(l,291,245,8,gold);
   kite(l,night?850:827,night?210:309,night?1.01:1.39,-.31,2.2,night?moonKite:kites[k],1,0);
   if(k===4){for(let j=0;j<5;j++){let x=200+j*79,y=836+30*sin(j*1.78);curve(l,[x-19,y-8,x-13,y-8,x-3,y-5,x,y+4],ink,2.5);curve(l,[x,y+4,x+1,y-2,x+14,y-12,x+20,y-11],ink,2.5)}}
   caption(l,a,98,591,'45px '+fontCN,ink,875);
   caption(l,b,98,675,'45px '+fontCN,ink,k===1?650:790);
-  caption(l,'好的体验，始于我们。',540,1234,'54px '+fontCN,'#fff9df',780,'center');
+  caption(l,'Experience Starts With Us',540,1234,'italic 68px Brise,Georgia,serif','#fff9df',780,'center');
   caption(l,'贵阳 · 山野相见',540,1315,'35px '+fontCN,'#fffaea',760,'center');
   line(l,[420,1368,512,1368],'#fff1b7',1.6);line(l,[568,1368,660,1368],'#fff1b7',1.6);glint(l,540,1368,10,'#fff1b7');
   cardBackdrop={color:k,image:l.canvas}
@@ -2176,7 +2197,9 @@ function paintTrip(){
  c.fillStyle=grad(c,0,420,'#cee8f4','#f3f2e7','#fffbef');c.fillRect(0,0,1080,420);
  const label=(s,x,y,font,col,w)=>caption(c,s,x,y,font,col,w);
  kite(c,883,160,1.12,-.3,2.2,paperFor(mine?.color??0),1,0);
- label('L’OCCITANE     /     FY26/27 Q4 Training Meeting',64,91,'31px Georgia,serif',ink,690);
+ provenceMark(c,64,80,241,ink);
+ line(c,[334,50,334,99],'#67847d',1.4);
+ label('FY26/27 Q4 Training Meeting',361,85,'30px Georgia,serif',ink,393);
  label('Experience Starts With Us',60,201,'italic 77px Brise,Georgia,serif',ink,740);
  label(mine?.name?'To '+mine.name:'My Three Days',64,307,'57px Brise,'+fontCN,plum,900);
  label(retreatDates()+'    ·    贵阳安纳塔拉度假酒店',65,380,'34px Georgia,'+fontCN,sand,940);
@@ -2200,7 +2223,7 @@ function paintTrip(){
   y+=35
  });
  glint(c,84,y+54,16,'#c39a4c');
- label('好的体验，始于我们。',123,y+70,'43px '+fontCN,ink,895);
+ label('Experience Starts With Us',123,y+70,'italic 54px Brise,Georgia,serif',ink,895);
  label('个人行程 · 自选体验以实际报名为准',124,y+136,'32px '+fontCN,sand,897);
  c.strokeStyle='#d3bd90';c.lineWidth=2;c.strokeRect(23,23,1034,height-46);
  return cv
@@ -2607,9 +2630,10 @@ function paintNote(){
  }
  curve(c,[-5,-31,-106,-61,-62,-112,3,-32],accent,4);curve(c,[0,-32,76,-94,91,-47,1,-31],accent,4);
  curve(c,[0,-31,12,-24,41,27,119,16],accent,3);c.restore();
- caption(c,'With love,',977,1574,'italic 40px Georgia,serif',accent,600,'right');
- caption(c,'L’OCCITANE Training Team',977,1646,'35px Georgia,serif',ink,620,'right');
- leaf.alt=title+'\n'+letterVerse.map(s=>s.join('\n')).join('\n\n')+'\nWith love, L’OCCITANE Training Team';
+ caption(c,'With love,',977,1544,'italic 40px Georgia,serif',accent,600,'right');
+ provenceMark(c,729,1616,248,ink);
+ caption(c,'Training Team',853,1686,'30px Georgia,serif',ink,260,'center');
+ leaf.alt=title+'\n'+letterVerse.map(s=>s.join('\n')).join('\n\n')+'\nWith love,\nL’OCCITANE\nEN PROVENCE\nTraining Team';
  leaf.src=c.canvas.toDataURL('image/png');$('#keepsake').href=leaf.src
 }
 mail.onclick=()=>{
@@ -2666,8 +2690,9 @@ function sunsetPaper(){
  for(let j=0;j<54000;j++)dot(c,r(0,1080),r(0,1440),r(.45,1.75),.7,j%2?'#fff8d426':'#391d3614');
  for(let i=0;i<2;i++){c.strokeStyle=i?'#fff6d966':'#fff6d9bf';c.lineWidth=i?1:2.4;c.strokeRect(30+i*9,30+i*9,1020-18*i,1380-18*i)}
  const mid=(txt,y,font,col='#fff9e6')=>caption(c,txt,540,y,font,col,905,'center');
- mid('L’OCCITANE    /    FY26/27 Q4 Training Meeting',113,'29px Georgia,serif');
- line(c,[405,158,506,158],'#ffdeb0',1.8);line(c,[574,158,675,158],'#ffdeb0',1.8);glint(c,540,158,11,'#ffedc6');
+ provenceMark(c,415,90,250,'#fff9e6');
+ mid('FY26/27 Q4 Training Meeting',151,'27px Georgia,serif');
+ line(c,[405,186,506,186],'#ffdeb0',1.8);line(c,[574,186,675,186],'#ffdeb0',1.8);glint(c,540,186,11,'#ffedc6');
  const date=i=>travelDate(i).replaceAll('-','.');
  mid('贵阳·'+date(0)+'-'+date(2),1358,'27px Georgia,'+fontCN);
  seed=old;return c.canvas
